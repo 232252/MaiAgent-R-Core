@@ -1,0 +1,29 @@
+Package: MaiAgent
+Type: Package
+Title: MaiAgent R Core - Android AI Agent
+Version: 1.0.1
+Author: 232252
+Maintainer: 232252 <232252@users.noreply.github.com>
+Description: 混合智能体 Android 自动化控制框架。
+    结合本地 ONNX 视觉检测与远程大模型决策，
+    通过 ADB 控制 Android 设备完成自动化任务。
+License: MIT
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.1
+Depends: R (>= 4.0.0)
+Imports:
+    R6 (>= 2.5.1),
+    ellmer (>= 0.1.0),
+    plumber (>= 1.2.0),
+    nanonext (>= 0.13.0),
+    reticulate (>= 1.34.0),
+    yaml (>= 2.3.8),
+    jsonlite (>= 1.8.8),
+    base64enc (>= 0.1.3),
+    future (>= 1.33.0)
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr

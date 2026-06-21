@@ -1,0 +1,43 @@
+# MaiAgent R Core 配置文件
+
+# 远程 LLM 配置
+llm:
+  provider: "openai"        # openai, anthropic, google, qwen
+  model: "gpt-4o"
+  api_key: ""               # 建议使用环境变量: OPENAI_API_KEY
+  base_url: null
+  max_tokens: 1024
+  temperature: 0.7
+
+# 本地视觉配置
+vision:
+  enabled: true
+  model_path: "models/ui_detector.onnx"
+  confidence_threshold: 0.5
+  use_gpu: false
+
+# 设备配置
+device:
+  adb_path: "adb"
+  device_id: null           # 自动检测
+  screenshot_format: "png"
+  screenshot_quality: 90
+
+# Agent 配置
+agent:
+  max_steps: 50
+  step_delay: 0.5           # 步骤间延迟（秒）
+  save_screenshots: true
+  screenshot_dir: "screenshots"
+  history_dir: "history"
+
+# 网关配置
+gateway:
+  host: "127.0.0.1"
+  port: 8000
+  websocket_port: 8080
+
+# 日志配置
+logging:
+  level: "INFO"             # DEBUG, INFO, WARN, ERROR
+  file: null                # 日志文件路径，null 表示仅控制台

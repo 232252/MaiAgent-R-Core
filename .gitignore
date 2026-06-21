@@ -1,0 +1,35 @@
+# R 包编译产物
+*.Rcheck/
+*.tar.gz
+*.tgz
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# 模型文件 (太大不入库)
+models/*.onnx
+models/*.pt
+models/*.h5
+models/*.pb
+models/*.tflite
+
+# 截图和历史 (运行时生成)
+screenshots/
+history/
+*.png
+!inst/**/*.png
+!man/**/*.png
+
+# 临时文件
+*.tmp
+*.bak
+*~
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
