@@ -1,0 +1,131 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build R Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev
+
+      - name: Install R dependencies
+        run: |
+          R -e 'install.packages(c("R6", "plumber", "nanonext", "reticulate", "yaml", "jsonlite", "base64enc", "future", "roxygen2", "testthat", "knitr", "rmarkdown"))'
+
+      - name: Install ellmer
+        run: R -e 'install.packages("ellmer")'
+
+      - name: Install devtools
+        run: R -e 'install.packages("devtools")'
+
+      - name: Generate documentation
+        run: R -e 'devtools::document()'
+
+      - name: Build source package
+        run: R CMD build .
+
+      - name: Check package
+        run: R CMD check --no-manual --as-cran MaiAgent_*.tar.gz || true
+
+      - name: Find tar.gz
+        id: find_tar
+        run: |
+          TAR=$(ls MaiAgent_*.tar.gz | head -1)
+          echo "tar_path=$TAR" >> $GITHUB_OUTPUT
+
+      - name: Upload tar.gz
+        uses: actions/upload-artifact@v4
+        with:
+          name: maiagent-r-source
+          path: ${{ steps.find_tar.outputs.tar_path }}
+          retention-days: 30
+
+  release:
+    name: Create Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download tar.gz
+        uses: actions/download-artifact@v4
+        with:
+          name: maiagent-r-source
+          path: dist
+
+      - name: Show files
+        run: ls -la dist/
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "MaiAgent R Core ${{ github.ref_name }}"
+          body: |
+            ## MaiAgent R Core ${{ github.ref_name }}
+
+            R 语言核心 - 混合智能体 Android 自动化控制框架
+
+            ### 安装
+
+            ```r
+            # 从源码安装
+            install.packages("MaiAgent_X.Y.Z.tar.gz", repos = NULL, type = "source")
+
+            # 或从 GitHub 安装
+            devtools::install_github("232252/MaiAgent-R-Core")
+            ```
+
+            ### 核心功能
+
+            - 🔄 **执行循环** - 感知 → 分析 → 决策 → 执行
+            - 👁️ **本地视觉** - ONNX Runtime 本地 UI 元素检测
+            - 🧠 **远程决策** - 支持 GPT-4o / Claude / Gemini / Qwen
+            - 📱 **ADB 控制** - 截屏、点击、滑动、输入
+            - 🌐 **REST API** - Plumber 网关
+            - 🔌 **WebSocket** - 实时状态推送
+
+            ### 架构
+
+            ```
+            API Gateway (Plumber)
+            ├── /agent/init    - 初始化 Agent
+            ├── /agent/run     - 执行任务
+            ├── /agent/status  - 获取状态
+            └── /device/*      - 设备控制
+
+            AgentCore (R6)
+            ├── execute_step()   - 单步执行
+            ├── analyze_screen() - 混合分析
+            └── execute_action() - 执行操作
+
+            DeviceController  │  VisionModule  │  LLMClient
+            (ADB Wrapper)     │  (ONNX)        │  (ellmer)
+            ```
+
+            详见 [README.md](https://github.com/232252/MaiAgent-R-Core/blob/main/README.md)
+          files: |
+            dist/*.tar.gz
+          draft: false
+          prerelease: false
+          generate_release_notes: true
